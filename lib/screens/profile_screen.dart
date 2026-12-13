@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import '../domain/models.dart';
 import '../state/app_controller.dart';
 import '../ui/common.dart';
+import '../ui/download_manager.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -176,6 +177,15 @@ class _ProfileScreenState extends State<ProfileScreen>
               onChanged: busy ? null : (v) => setState(() => dark = v),
             ),
             const Divider(),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.download_outlined),
+              title: const Text('Saved previews'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DownloadManager()),
+              ),
+            ),
             FailureNotice(failure),
             const SizedBox(height: 20),
             FilledButton(

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -9,17 +10,30 @@ import 'package:google_sign_in/google_sign_in.dart';
 import '../domain/models.dart';
 import '../domain/repository.dart';
 import '../services/auth_services.dart' as aj_auth;
+import '../services/spotify_service.dart';
+import '../models/song_model.dart';
+
+import 'dart:async';
 
 /// Mapping boundary: callables and collection fields must be agreed with backend.
 /// No Cloud Functions, security rules or deployed resources are modified here.
 class FirebaseVibzRepository extends VibzRepository {
   FirebaseVibzRepository({
+    FirebaseApp? app,
     FirebaseAuth? auth,
     FirebaseFirestore? firestore,
     FirebaseFunctions? functions,
-  }) : auth = auth ?? FirebaseAuth.instance,
-       db = firestore ?? FirebaseFirestore.instance,
-       functions = functions ?? FirebaseFunctions.instance;
+  }) : auth = auth ?? FirebaseAuth.instanceFor(app: app ?? Firebase.app()),
+       db =
+           firestore ??
+           FirebaseFirestore.instanceFor(app: app ?? Firebase.app()),
+       functions =
+           functions ??
+           FirebaseFunctions.instanceFor(app: app ?? Firebase.app()),
+       storage = FirebaseStorage.instanceFor(app: app ?? Firebase.app()),
+       telemetryEnabled = app?.name != 'vibzcheck-emulator';
+  final FirebaseStorage storage;
+  final bool telemetryEnabled;
   final FirebaseAuth auth;
   final FirebaseFirestore db;
   final FirebaseFunctions functions;
@@ -65,16 +79,19 @@ class FirebaseVibzRepository extends VibzRepository {
       _safe(() async => (await functions.httpsCallable(name).call(data)).data);
   @override
   Future<void> signIn(String email, String password) =>
-      _safe(() => aj_auth.signIn(email, password));
+      _safe(() => aj_auth.signIn(email, password, auth: auth));
   @override
   Future<void> register(String name, String email, String password) =>
       _safe(() async {
-        final result = await aj_auth.register(email, password);
+        final result = await aj_auth.register(email, password, auth: auth);
         await result.user!.updateDisplayName(name.trim());
         await db.collection('users').doc(uid).set({
           'displayName': name.trim(),
-          'moods': <String>[],
-          'notifications': false,
+          'preferredGenreTags': <String>[],
+          'pushNotificationsEnabled': false,
+          'email': email.trim(),
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
           'darkMode': false,
         }, SetOptions(merge: true));
       });
@@ -94,7 +111,7 @@ class FirebaseVibzRepository extends VibzRepository {
   Future<void> resetPassword(String email) =>
       _safe(() => auth.sendPasswordResetEmail(email: email.trim()));
   @override
-  Future<void> signOut() => _safe(aj_auth.signOut);
+  Future<void> signOut() => _safe(() => aj_auth.signOut(auth: auth));
   List<String> _strings(dynamic v) =>
       v is List ? v.whereType<String>().toList() : [];
   int _number(dynamic v) => v is num ? v.toInt() : 0;
@@ -109,13 +126,13 @@ class FirebaseVibzRepository extends VibzRepository {
             auth.currentUser?.displayName ??
             'Listener',
         photoUrl: m['photoUrl'] as String?,
-        moods: _strings(m['moods']),
-        notifications: m['notifications'] == true,
+        moods: _strings(m['preferredGenreTags']),
+        notifications: m['pushNotificationsEnabled'] == true,
         darkMode: m['darkMode'] == true,
       );
   MusicRoom _room(String id, Map<String, dynamic> m) => MusicRoom(
     id: id,
-    name: m['name'] as String? ?? 'Music room',
+    name: m['roomName'] as String? ?? 'Music room',
     ownerId: m['ownerId'] as String? ?? '',
     memberIds: _strings(m['memberIds']),
     trackCount: _number(m['trackCount']),
@@ -123,15 +140,15 @@ class FirebaseVibzRepository extends VibzRepository {
   );
   MusicTrack _track(String id, Map<String, dynamic> m) => MusicTrack(
     id: id,
-    title: m['title'] as String? ?? 'Untitled track',
-    artist: m['artist'] as String? ?? 'Unknown artist',
+    title: m['name'] as String? ?? 'Untitled track',
+    artist: _strings(m['artistName']).join(', '),
     addedAt: _date(m['addedAt']),
-    artworkUrl: m['artworkUrl'] as String?,
-    spotifyUrl: m['spotifyUrl'] as String?,
+    artworkUrl: m['albumArtURL'] as String?,
+    spotifyUrl: 'https://open.spotify.com/track/$id',
     previewUrl: m['previewUrl'] as String?,
     votes: _number(m['voteCount']),
     voterIds: _strings(m['voterIds']),
-    tags: _strings(m['tags']),
+    tags: [..._strings(m['genres']), ..._strings(m['moodTags'])],
     listens: _number(m['listenCount']),
     cachePermitted: m['cachePermitted'] == true,
   );
@@ -141,22 +158,34 @@ class FirebaseVibzRepository extends VibzRepository {
       .doc(uid)
       .snapshots()
       .map((d) => _profile(uid, d.data() ?? {}));
+  // Membership documents are A.J.'s canonical source of room access.
   @override
-  Stream<List<MusicRoom>> watchRooms(String uid) => db
-      .collection('rooms')
-      .where('memberIds', arrayContains: uid)
-      .snapshots()
-      .map(
-        (s) =>
-            s.docs.map((d) => _room(d.id, d.data())).toList()
-              ..sort((a, b) => a.name.compareTo(b.name)),
-      );
+  Stream<List<MusicRoom>> watchRooms(String userId) {
+    return _combineDocuments(
+      db.collection('userRooms').doc(userId).collection('rooms').snapshots(),
+      (d) => watchRoom(d.id),
+    );
+  }
+
   @override
-  Stream<MusicRoom?> watchRoom(String id) => db
-      .collection('rooms')
-      .doc(id)
-      .snapshots()
-      .map((d) => d.exists ? _room(d.id, d.data()!) : null);
+  Stream<MusicRoom?> watchRoom(String roomId) {
+    return _combinePair(
+      db.collection('rooms').doc(roomId).snapshots(),
+      db
+          .collection('roomMembers')
+          .doc(roomId)
+          .collection('members')
+          .where('isActive', isEqualTo: true)
+          .snapshots(),
+      (room, members) => !room.exists
+          ? null
+          : _room(roomId, {
+              ...room.data()!,
+              'memberIds': members.docs.map((d) => d.id).toList(),
+            }),
+    );
+  }
+
   @override
   Future<String> createRoom(String name, List<String> tags) async {
     final r = await _call('createRoom', {'name': name.trim(), 'tags': tags});
@@ -186,20 +215,35 @@ class FirebaseVibzRepository extends VibzRepository {
   }
 
   @override
-  Stream<List<MusicTrack>> watchTracks(String roomId) => db
-      .collection('rooms')
-      .doc(roomId)
-      .collection('tracks')
-      .snapshots()
-      .map((s) => orderedQueue(s.docs.map((d) => _track(d.id, d.data()))));
-  @override
-  Future<List<MusicTrack>> searchTracks(String query) async {
-    final r = await _call('searchSpotify', {'query': query.trim()});
-    return (r['tracks'] as List)
-        .map((m) => _track(m['id'] as String, Map<String, dynamic>.from(m)))
-        .toList();
+  Stream<List<MusicTrack>> watchTracks(String roomId) {
+    return _combineDocuments(
+      db.collection('rooms').doc(roomId).collection('songs').snapshots(),
+      (song) => song.reference
+          .collection('votes')
+          .doc(uid)
+          .snapshots()
+          .map(
+            (vote) => _track(song.id, {
+              ...song.data(),
+              'voterIds': vote.exists ? [uid] : <String>[],
+            }),
+          ),
+    ).map(orderedQueue);
   }
 
+  @override
+  Future<List<MusicTrack>> searchTracks(String query) => _safe(() async {
+    final songs = await SpotifyService(functions: functions)
+        .searchTracks(query);
+    return songs
+        .map(
+          (SongModel song) => _track(song.spotifyTrackId, {
+            ...song.toFirestore(),
+            'addedAt': Timestamp.now(),
+          }),
+        )
+        .toList();
+  });
   @override
   Future<void> addTrack(String roomId, MusicTrack track) async {
     await _call('addRoomTrack', {'roomId': roomId, 'spotifyId': track.id});
@@ -229,7 +273,7 @@ class FirebaseVibzRepository extends VibzRepository {
       .collection('rooms')
       .doc(roomId)
       .collection('messages')
-      .orderBy('createdAt')
+      .orderBy('sentAt')
       .limitToLast(100)
       .snapshots(includeMetadataChanges: true)
       .map(
@@ -237,29 +281,49 @@ class FirebaseVibzRepository extends VibzRepository {
           final m = d.data();
           return RoomMessage(
             id: d.id,
-            authorId: m['authorId'] as String? ?? '',
-            authorName: m['authorName'] as String? ?? 'Listener',
+            authorId: m['senderUid'] as String? ?? '',
+            authorName: m['displayName'] as String? ?? 'Listener',
             text: m['text'] as String? ?? '',
-            createdAt: _date(m['createdAt']),
+            createdAt: _date(m['sentAt']),
             pending: d.metadata.hasPendingWrites,
           );
         }).toList(),
       );
   @override
   Future<void> sendMessage(String roomId, String text, String requestId) async {
-    await _call('sendRoomMessage', {
-      'roomId': roomId,
-      'text': text.trim(),
-      'requestId': requestId,
-    });
+    final userId = uid;
+    final user = await db
+        .collection('users')
+        .doc(userId)
+        .get(const GetOptions(source: Source.cache))
+        .catchError((Object _) => db.collection('users').doc(userId).get());
+    // The deterministic document id is the retry key. Firestore persists this
+    // write offline; completion means accepted into the local pending queue.
+    final write = db
+        .collection('rooms')
+        .doc(roomId)
+        .collection('messages')
+        .doc(requestId)
+        .set({
+          'senderUid': userId,
+          'displayName':
+              user.data()?['displayName'] ??
+              auth.currentUser?.displayName ??
+              'Listener',
+          'messageType': 'text',
+          'text': text.trim(),
+          'relatedSpotifyTrackId': null,
+          'sentAt': FieldValue.serverTimestamp(),
+        });
+    await write.timeout(const Duration(seconds: 2), onTimeout: () {});
   }
 
   @override
   Future<void> updateProfile(ListenerProfile p) => _safe(
     () => db.collection('users').doc(uid).set({
       'displayName': p.name.trim(),
-      'moods': p.moods,
-      'notifications': p.notifications,
+      'preferredGenreTags': p.moods,
+      'pushNotificationsEnabled': p.notifications,
       'darkMode': p.darkMode,
     }, SetOptions(merge: true)),
   );
@@ -272,7 +336,7 @@ class FirebaseVibzRepository extends VibzRepository {
     if (bytes.length > 5 * 1024 * 1024) {
       throw const ServiceFailure('Choose an image smaller than 5 MB.');
     }
-    final ref = FirebaseStorage.instance.ref('users/$uid/avatar');
+    final ref = storage.ref('users/$uid/avatar');
     final task = ref.putData(bytes, SettableMetadata(contentType: mimeType));
     final sub = task.snapshotEvents.listen((s) {
       if (s.totalBytes > 0) progress(s.bytesTransferred / s.totalBytes);
@@ -293,6 +357,7 @@ class FirebaseVibzRepository extends VibzRepository {
     String name, [
     Map<String, Object> parameters = const {},
   ]) async {
+    if (!telemetryEnabled) return;
     try {
       await FirebaseAnalytics.instance.logEvent(
         name: name,
@@ -302,4 +367,93 @@ class FirebaseVibzRepository extends VibzRepository {
       /* Telemetry must not block a user action. */
     }
   }
+}
+
+/// Rebuild dynamic subscriptions when membership changes; dispose every listener.
+Stream<List<T>> _combineDocuments<T>(
+  Stream<QuerySnapshot<Map<String, dynamic>>> source,
+  Stream<T?> Function(QueryDocumentSnapshot<Map<String, dynamic>>) child,
+) {
+  late StreamController<List<T>> controller;
+  StreamSubscription<dynamic>? outer;
+  final subscriptions = <StreamSubscription<dynamic>>[];
+  var generation = 0;
+  controller = StreamController<List<T>>(
+    onListen: () {
+      outer = source.listen((snapshot) async {
+        final current = ++generation;
+        for (final s in subscriptions) {
+          await s.cancel();
+        }
+        subscriptions.clear();
+        if (current != generation) return;
+        final values = <int, T?>{};
+        if (snapshot.docs.isEmpty) {
+          controller.add([]);
+          return;
+        }
+        for (var i = 0; i < snapshot.docs.length; i++) {
+          final index = i;
+          subscriptions.add(
+            child(snapshot.docs[i]).listen((value) {
+              if (current != generation || controller.isClosed) return;
+              values[index] = value;
+              if (values.length == snapshot.docs.length) {
+                controller.add([
+                  for (var j = 0; j < snapshot.docs.length; j++)
+                    if (values[j] != null) values[j] as T,
+                ]);
+              }
+            }, onError: controller.addError),
+          );
+        }
+      }, onError: controller.addError);
+    },
+    onCancel: () async {
+      generation++;
+      await outer?.cancel();
+      for (final s in subscriptions) {
+        await s.cancel();
+      }
+    },
+  );
+  return controller.stream;
+}
+
+Stream<R> _combinePair<A, B, R>(
+  Stream<A> first,
+  Stream<B> second,
+  R Function(A, B) combine,
+) {
+  late StreamController<R> controller;
+  StreamSubscription<A>? a;
+  StreamSubscription<B>? b;
+  A? av;
+  B? bv;
+  var hasA = false, hasB = false;
+  void emit() {
+    if (hasA && hasB && !controller.isClosed) {
+      controller.add(combine(av as A, bv as B));
+    }
+  }
+
+  controller = StreamController<R>(
+    onListen: () {
+      a = first.listen((v) {
+        av = v;
+        hasA = true;
+        emit();
+      }, onError: controller.addError);
+      b = second.listen((v) {
+        bv = v;
+        hasB = true;
+        emit();
+      }, onError: controller.addError);
+    },
+    onCancel: () async {
+      await a?.cancel();
+      await b?.cancel();
+    },
+  );
+  return controller.stream;
 }

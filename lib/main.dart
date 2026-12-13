@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 import 'firebase_options.dart';
@@ -26,10 +30,35 @@ Future<void> main() async {
 
 Future<void> launchFirebase() async {
   try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
+    const emulated = bool.fromEnvironment('VIBZCHECK_EMULATOR');
+    final firebaseApp = await Firebase.initializeApp(
+      name: emulated ? 'vibzcheck-emulator' : null,
+      options: emulated
+          ? FirebaseOptions(
+              apiKey: DefaultFirebaseOptions.currentPlatform.apiKey,
+              appId: DefaultFirebaseOptions.currentPlatform.appId,
+              messagingSenderId:
+                  DefaultFirebaseOptions.currentPlatform.messagingSenderId,
+              projectId: 'demo-vibzcheck',
+              storageBucket: 'demo-vibzcheck.appspot.com',
+            )
+          : DefaultFirebaseOptions.currentPlatform,
     );
-    if (!kIsWeb) {
+    if (emulated) {
+      const host = String.fromEnvironment(
+        'VIBZCHECK_EMULATOR_HOST',
+        defaultValue: '10.0.2.2',
+      );
+      await FirebaseAuth.instanceFor(app: firebaseApp)
+          .useAuthEmulator(host, 9198);
+      FirebaseFirestore.instanceFor(app: firebaseApp)
+          .useFirestoreEmulator(host, 8180);
+      FirebaseFunctions.instanceFor(app: firebaseApp)
+          .useFunctionsEmulator(host, 5101);
+      await FirebaseStorage.instanceFor(app: firebaseApp)
+          .useStorageEmulator(host, 9299);
+    }
+    if (!kIsWeb && !emulated) {
       FlutterError.onError =
           FirebaseCrashlytics.instance.recordFlutterFatalError;
       PlatformDispatcher.instance.onError = (error, stack) {
@@ -39,8 +68,9 @@ Future<void> launchFirebase() async {
     }
     runApp(
       VibzcheckApp(
-        repository: FirebaseVibzRepository(),
-        platformServices: true,
+        repository: FirebaseVibzRepository(app: firebaseApp),
+        platformServices: !emulated,
+        localEmulator: emulated,
       ),
     );
   } catch (_) {
@@ -81,9 +111,11 @@ class VibzcheckApp extends StatefulWidget {
     super.key,
     required this.repository,
     this.platformServices = false,
+    this.localEmulator = false,
   });
   final VibzRepository repository;
   final bool platformServices;
+  final bool localEmulator;
   @override
   State<VibzcheckApp> createState() => _VibzcheckAppState();
 }
@@ -194,7 +226,7 @@ class _VibzcheckAppState extends State<VibzcheckApp> {
           builder: (c, child) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (widget.repository.isDemo)
+              if (widget.repository.isDemo || widget.localEmulator)
                 Material(
                   color: const Color(0xffffe9ad),
                   child: SafeArea(
@@ -205,7 +237,9 @@ class _VibzcheckAppState extends State<VibzcheckApp> {
                         horizontal: 12,
                       ),
                       child: Text(
-                        'DEMO MODE · Fictional data · Not connected to Firebase',
+                        widget.localEmulator
+                            ? 'LOCAL FIREBASE EMULATORS · Test data'
+                            : 'DEMO MODE · Fictional data · Not connected to Firebase',
                         style: Theme.of(c).textTheme.labelMedium
                             ?.copyWith(color: Colors.black),
                       ),
