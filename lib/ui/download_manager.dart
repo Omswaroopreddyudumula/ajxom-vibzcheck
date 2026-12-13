@@ -26,11 +26,11 @@ class _DownloadManagerState extends State<DownloadManager>
     await act(() async {
       final found = <File>[];
       if (!kIsWeb) {
-        final directory = await getApplicationCacheDirectory();
+        final directory = await getApplicationSupportDirectory();
         await for (final entry in directory.list()) {
           if (entry is File &&
               entry.uri.pathSegments.last.startsWith('vibz-preview-') &&
-              entry.path.endsWith('.mp3')) {
+              (entry.path.endsWith('.mp3') || entry.path.endsWith('.wav'))) {
             found.add(entry);
           }
         }
@@ -66,7 +66,7 @@ class _DownloadManagerState extends State<DownloadManager>
             title: Text(
               file.uri.pathSegments.last
                   .replaceFirst('vibz-preview-', '')
-                  .replaceFirst('.mp3', ''),
+                  .replaceFirst(RegExp(r'\.(mp3|wav)$'), ''),
             ),
             trailing: IconButton(
               tooltip: 'Remove saved preview',

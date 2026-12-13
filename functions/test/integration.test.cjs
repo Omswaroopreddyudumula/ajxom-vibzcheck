@@ -80,6 +80,12 @@ test('profile and Storage rules enforce ownership and content type',async()=>{
  await assertFails(uploadBytes(ref(own.storage(),'users/owner/avatar'),new Uint8Array([1,2]),{contentType:'image/png'}));
  await assertFails(uploadBytes(ref(own.storage(),'users/member/avatar'),new Uint8Array([1,2]),{contentType:'text/html'}));
 });
+test('notification binding accepts own FID and rejects impersonation or legacy token writes',async()=>{
+ const client=env.authenticatedContext('member').firestore();
+ await assertSucceeds(setDoc(doc(client,'users/member/devices/fixturefid'),{fid:'fixturefid',updatedAt:serverTimestamp()}));
+ await assertFails(setDoc(doc(client,'users/owner/devices/fixturefid'),{fid:'fixturefid',updatedAt:serverTimestamp()}));
+ await assertFails(setDoc(doc(client,'users/member/devices/token'),{token:'legacy',updatedAt:serverTimestamp()}));
+});
 test('removed member immediately loses reads chat and votes',async()=>{
  await actions.leaveRoom('owner',roomId,'member');
  const client=env.authenticatedContext('member').firestore();

@@ -67,15 +67,15 @@ async function notify(eventId:string,roomId:string,actor:string,body:string,pref
    const user=await actions.db().collection('users').doc(member.id).get();
    if(user.data()?.pushNotificationsEnabled!==true || user.data()?.[preference]===false)return;
    const devices=await user.ref.collection('devices').get();
-   const tokens=devices.docs.map(d=>d.data().token).filter(t=>typeof t==='string').slice(0,500);
-   if(!tokens.length)return;
+   const fids=devices.docs.map(d=>d.data().fid).filter((fid):fid is string=>typeof fid==='string').slice(0,500);
+   if(!fids.length)return;
    const receipt=actions.db().collection('_notificationReceipts').doc(`${eventId}_${member.id}`);
    const claimed=await actions.db().runTransaction(async tx=>{
     if((await tx.get(receipt)).exists)return false;
     tx.create(receipt,{roomId,claimedAt:new Date()});return true;
    });
    if(!claimed)return;
-   try {await getMessaging().sendEachForMulticast({tokens,notification:{title:'Vibzcheck',body},data:{roomId},android:{priority:'high'}});await receipt.update({status:'sent'});}
+   try {await getMessaging().sendEachForMulticast({fids,notification:{title:'Vibzcheck',body},data:{roomId,recipientUid:member.id},android:{priority:'high'}});await receipt.update({status:'sent'});}
    catch {await receipt.update({status:'failed'});}
  }));
 }

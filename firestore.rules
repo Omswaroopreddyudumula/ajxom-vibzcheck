@@ -15,7 +15,7 @@ service cloud.firestore {
     && request.resource.data.pushNotificationsEnabled is bool && request.resource.data.darkMode is bool;
    match /devices/{deviceId} {
     allow read, delete: if self(uid);
-    allow create, update: if self(uid) && request.resource.data.keys().hasOnly(['token','updatedAt']) && request.resource.data.token is string && request.resource.data.token.size() <= 4096;
+    allow create, update: if self(uid) && request.resource.data.keys().hasOnly(['fid','updatedAt']) && request.resource.data.fid is string && request.resource.data.fid.size() > 0 && request.resource.data.fid.size() <= 4096;
    }
   }
   match /userRooms/{uid}/rooms/{roomId} { allow read: if self(uid); }

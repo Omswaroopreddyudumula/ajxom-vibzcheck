@@ -16,7 +16,7 @@ class MyRoomsScreen extends StatefulWidget {
 class _MyRoomsScreenState extends State<MyRoomsScreen> {
   Stream<List<MusicRoom>>? rooms;
   String? uid;
-  String filter = 'All';
+  final filters = <String>{};
   String query = '';
   int revision = 0;
   @override
@@ -110,8 +110,16 @@ class _MyRoomsScreenState extends State<MyRoomsScreen> {
               for (final tag in ['All', ...moods])
                 ChoiceChip(
                   label: Text(tag),
-                  selected: filter == tag,
-                  onSelected: (_) => setState(() => filter = tag),
+                  selected: tag == 'All'
+                      ? filters.isEmpty
+                      : filters.contains(tag),
+                  onSelected: (_) => setState(() {
+                    if (tag == 'All') {
+                      filters.clear();
+                    } else if (!filters.add(tag)) {
+                      filters.remove(tag);
+                    }
+                  }),
                 ),
             ],
           ),
@@ -136,7 +144,7 @@ class _MyRoomsScreenState extends State<MyRoomsScreen> {
                   .where(
                     (r) =>
                         r.name.toLowerCase().contains(query) &&
-                        (filter == 'All' || r.tags.contains(filter)),
+                        (filters.isEmpty || filters.every(r.tags.contains)),
                   )
                   .toList();
               if (items.isEmpty) {

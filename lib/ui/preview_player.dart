@@ -1,14 +1,12 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../domain/models.dart';
+import '../services/preview_cache.dart';
 import 'common.dart';
 
 class PreviewPlayer extends StatefulWidget {
@@ -26,6 +24,7 @@ class PreviewPlayer extends StatefulWidget {
 class _PreviewPlayerState extends State<PreviewPlayer>
     with AsyncActions<PreviewPlayer> {
   final player = AudioPlayer();
+  final cache = PreviewCache();
   StreamSubscription<Duration>? positionSub;
   StreamSubscription<PlayerState>? stateSub;
   StreamSubscription<void>? completeSub;
@@ -36,7 +35,8 @@ class _PreviewPlayerState extends State<PreviewPlayer>
   void initState() {
     super.initState();
     positionSub = player.onPositionChanged.listen((p) {
-      if (mounted) setState(() => position = p);
+      if (!mounted) return;
+      setState(() => position = p);
       if (p >= const Duration(seconds: 30)) {
         player.stop();
         recordListen();
@@ -45,7 +45,10 @@ class _PreviewPlayerState extends State<PreviewPlayer>
     stateSub = player.onPlayerStateChanged.listen((s) {
       if (mounted) setState(() => playing = s == PlayerState.playing);
     });
-    completeSub = player.onPlayerComplete.listen((_) => recordListen());
+    completeSub = player.onPlayerComplete.listen((_) {
+      limit?.cancel();
+      recordListen();
+    });
     checkCache();
   }
 
@@ -62,16 +65,10 @@ class _PreviewPlayerState extends State<PreviewPlayer>
     });
   }
 
-  Future<File> cacheFile() async {
-    final dir = await getApplicationCacheDirectory();
-    final safe = widget.track.id.replaceAll(RegExp('[^A-Za-z0-9_-]'), '_');
-    return File('${dir.path}/vibz-preview-$safe.mp3');
-  }
-
   Future<void> checkCache() async {
     if (kIsWeb) return;
     try {
-      final file = await cacheFile();
+      final file = await cache.fileFor(widget.track);
       final exists = await file.exists();
       if (mounted) setState(() => cached = exists);
     } catch (_) {
@@ -88,6 +85,7 @@ class _PreviewPlayerState extends State<PreviewPlayer>
     stateSub?.cancel();
     completeSub?.cancel();
     player.dispose();
+    cache.dispose();
     super.dispose();
   }
 
@@ -98,9 +96,22 @@ class _PreviewPlayerState extends State<PreviewPlayer>
         limit?.cancel();
         return;
       }
-      final file = kIsWeb ? null : await cacheFile();
+      if (player.state == PlayerState.paused) {
+        await player.resume();
+        limit?.cancel();
+        limit = Timer(const Duration(seconds: 30) - position, () {
+          player.stop();
+          recordListen();
+        });
+        return;
+      }
+      final file = kIsWeb ? null : await cache.fileFor(widget.track);
       if (file != null && await file.exists()) {
         await player.play(DeviceFileSource(file.path));
+      } else if (widget.track.previewUrl == syntheticPreviewUrl) {
+        await player.play(
+          AssetSource(syntheticPreviewAsset.replaceFirst('assets/', '')),
+        );
       } else {
         final url = widget.track.previewUrl;
         final uri = url == null ? null : Uri.tryParse(url);
@@ -121,48 +132,8 @@ class _PreviewPlayerState extends State<PreviewPlayer>
 
   Future<void> download() async {
     await act(() async {
-      if (!widget.track.cachePermitted) {
-        throw const ServiceFailure(
-          'This preview is not licensed for download.',
-        );
-      }
-      final url = widget.track.previewUrl;
-      final uri = url == null ? null : Uri.tryParse(url);
-      if (uri == null || uri.scheme != 'https') {
-        throw const ServiceFailure('No downloadable preview is available.');
-      }
-      final client = http.Client();
-      try {
-        final response = await client
-            .send(http.Request('GET', uri))
-            .timeout(const Duration(seconds: 15));
-        if (response.statusCode != 200) {
-          throw const ServiceFailure(
-            'Preview download failed. Please try again.',
-          );
-        }
-        final bytes = <int>[];
-        await for (final chunk in response.stream.timeout(
-          const Duration(seconds: 15),
-        )) {
-          bytes.addAll(chunk);
-          if (bytes.length > 5 * 1024 * 1024) {
-            throw const ServiceFailure(
-              'Preview exceeds the 5 MB download limit.',
-            );
-          }
-        }
-        if (bytes.isEmpty) {
-          throw const ServiceFailure('Preview download was empty.');
-        }
-        final file = await cacheFile();
-        final partial = File('${file.path}.part');
-        await partial.writeAsBytes(bytes, flush: true);
-        await partial.rename(file.path);
-        if (mounted) setState(() => cached = true);
-      } finally {
-        client.close();
-      }
+      await cache.save(widget.track);
+      if (mounted) setState(() => cached = true);
     });
   }
 
@@ -179,6 +150,10 @@ class _PreviewPlayerState extends State<PreviewPlayer>
           ),
           const SizedBox(height: 8),
           Text('${widget.track.title} — ${widget.track.artist}'),
+          if (widget.track.previewUrl == syntheticPreviewUrl)
+            const Text(
+              'Original synthetic test tone · 30 seconds · Download permitted',
+            ),
           const SizedBox(height: 10),
           LinearProgressIndicator(
             value: (position.inMilliseconds / 30000).clamp(0, 1),
@@ -203,7 +178,7 @@ class _PreviewPlayerState extends State<PreviewPlayer>
                       ? () async {
                           await act(() async {
                             await player.stop();
-                            await (await cacheFile()).delete();
+                            await (await cache.fileFor(widget.track)).delete();
                             if (mounted) setState(() => cached = false);
                           });
                         }

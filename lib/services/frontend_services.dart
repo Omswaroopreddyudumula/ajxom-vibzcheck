@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 
 import '../state/app_controller.dart';
+import 'notification_registration.dart';
 
 /// Optional platform integration. UI remains usable when a service is unavailable.
 class FrontendServices {
@@ -20,6 +21,7 @@ class FrontendServices {
   final topics = <String>{};
   String? activeUid;
   bool closed = false;
+  Future<void> synchronization = Future.value();
   StreamSubscription<dynamic>? rooms;
   Future<void> start() async {
     controller.addListener(sync);
@@ -59,6 +61,12 @@ class FrontendServices {
     try {
       subscriptions.add(
         FirebaseMessaging.onMessage.listen((m) {
+          final profile = controller.profile;
+          if (profile == null || !profile.notifications) return;
+          if (m.data['recipientUid'] != null &&
+              m.data['recipientUid'] != profile.id) {
+            return;
+          }
           final roomId = m.data['roomId'];
           showAlert(m.notification?.body ?? 'New room activity', roomId);
         }),
@@ -77,16 +85,11 @@ class FrontendServices {
         FirebaseMessaging.instance.onRegistered.listen((token) {
           final p = controller.profile;
           if (p != null && p.notifications) {
-            FirebaseFirestore.instance
-                .collection('users')
-                .doc(p.id)
-                .collection('devices')
-                .doc(token)
-                .set({
-                  'token': token,
-                  'updatedAt': FieldValue.serverTimestamp(),
-                })
-                .catchError((Object _) {});
+            NotificationRegistration.bind(
+              FirebaseFirestore.instance,
+              p.id,
+              token,
+            ).catchError((Object _) {});
           }
         }),
       );
@@ -101,6 +104,7 @@ class FrontendServices {
     final p = controller.profile;
     final next = p != null && p.notifications ? p.id : null;
     if (next == activeUid) return;
+    final previous = activeUid;
     activeUid = next;
     rooms?.cancel();
     for (final topic in topics) {
@@ -109,24 +113,35 @@ class FrontendServices {
           .catchError((Object _) {});
     }
     topics.clear();
-    if (next == null) return;
-    FirebaseMessaging.instance.register().catchError((Object _) {});
-    rooms = controller.repository.watchRooms(next).listen((values) {
-      final desired = values.map((r) => 'room_${r.id}').toSet();
-      for (final old in topics.difference(desired)) {
-        FirebaseMessaging.instance
-            .unsubscribeFromTopic(old)
-            .catchError((Object _) {});
-      }
-      for (final added in desired.difference(topics)) {
-        FirebaseMessaging.instance
-            .subscribeToTopic(added)
-            .catchError((Object _) {});
-      }
-      topics
-        ..clear()
-        ..addAll(desired);
-    }, onError: (Object _) {});
+    synchronization = synchronization
+        .then((_) async {
+          if (previous != null) {
+            await NotificationRegistration.detach(
+              FirebaseFirestore.instance,
+              previous,
+            );
+          }
+          if (next == null || closed || activeUid != next) return;
+          await FirebaseMessaging.instance.register();
+          if (closed || activeUid != next) return;
+          rooms = controller.repository.watchRooms(next).listen((values) {
+            final desired = values.map((r) => 'room_${r.id}').toSet();
+            for (final old in topics.difference(desired)) {
+              FirebaseMessaging.instance
+                  .unsubscribeFromTopic(old)
+                  .catchError((Object _) {});
+            }
+            for (final added in desired.difference(topics)) {
+              FirebaseMessaging.instance
+                  .subscribeToTopic(added)
+                  .catchError((Object _) {});
+            }
+            topics
+              ..clear()
+              ..addAll(desired);
+          }, onError: (Object _) {});
+        })
+        .catchError((Object _) {});
   }
 
   void dispose() {

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../domain/models.dart';
 import '../domain/repository.dart';
+import '../services/preview_cache.dart';
 
 /// Explicit opt-in preview/test fixture. Never selected by the Firebase build.
 class DemoRepository extends VibzRepository {
@@ -36,6 +37,8 @@ class DemoRepository extends VibzRepository {
           voterIds: ['demo-aj'],
           tags: [i == 2 ? 'Energy' : 'Chill'],
           listens: 3 - i,
+          previewUrl: i == 0 ? syntheticPreviewUrl : null,
+          cachePermitted: i == 0,
         ),
       ),
     };

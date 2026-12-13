@@ -53,3 +53,5 @@ app.*.map.json
 
 # Kotlin compiler local cache
 /android/.kotlin/
+
+.crashlytics/
