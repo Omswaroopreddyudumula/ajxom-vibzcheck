@@ -1,0 +1,31 @@
+type User @table {
+  spotifyId: String!
+  displayName: String!
+  avatarUrl: String
+}
+
+type Playlist @table {
+  name: String!
+  owner: User!
+  createdAt: Timestamp
+  description: String
+}
+
+type Track @table {
+  spotifyTrackId: String!
+  playlist: Playlist!
+  addedBy: User!
+  addedAt: Timestamp
+}
+
+type Vote @table {
+  track: Track!
+  user: User!
+  value: String!
+}
+
+type Member @table {
+  playlist: Playlist!
+  user: User!
+  role: String!
+}
