@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'models.dart';
 
 /// Client boundary shared by the frontend and A.J.'s Firebase implementation.
@@ -27,6 +28,10 @@ abstract class VibzRepository {
   Stream<List<RoomMessage>> watchMessages(String roomId);
   Future<void> sendMessage(String roomId, String text, String requestId);
   Future<void> updateProfile(ListenerProfile profile);
-  Future<String> uploadAvatar(Uint8List bytes, String mimeType, void Function(double) progress);
-  Future<void> event(String name, [Map<String,Object> parameters = const {}]);
+  Future<String> uploadAvatar(
+    Uint8List bytes,
+    String mimeType,
+    void Function(double) progress,
+  );
+  Future<void> event(String name, [Map<String, Object> parameters = const {}]);
 }
