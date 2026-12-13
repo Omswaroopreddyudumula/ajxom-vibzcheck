@@ -50,3 +50,6 @@ app.*.map.json
 # Local Firebase emulator state and environment files
 .firebase/
 .env*
+
+# Kotlin compiler local cache
+/android/.kotlin/

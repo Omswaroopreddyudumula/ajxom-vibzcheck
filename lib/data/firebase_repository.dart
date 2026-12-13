@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 import '../domain/models.dart';
 import '../domain/repository.dart';
@@ -97,15 +96,7 @@ class FirebaseVibzRepository extends VibzRepository {
       });
   @override
   Future<void> signInWithGoogle() => _safe(() async {
-    if (kIsWeb) {
-      await auth.signInWithPopup(GoogleAuthProvider());
-    } else {
-      await GoogleSignIn.instance.initialize();
-      final user = await GoogleSignIn.instance.authenticate();
-      await auth.signInWithCredential(
-        GoogleAuthProvider.credential(idToken: user.authentication.idToken),
-      );
-    }
+    await aj_auth.AuthService(firebaseAuth: auth).signInWithGoogle();
   });
   @override
   Future<void> resetPassword(String email) =>
@@ -217,7 +208,13 @@ class FirebaseVibzRepository extends VibzRepository {
   @override
   Stream<List<MusicTrack>> watchTracks(String roomId) {
     return _combineDocuments(
-      db.collection('rooms').doc(roomId).collection('songs').snapshots(),
+      db
+          .collection('rooms')
+          .doc(roomId)
+          .collection('songs')
+          .orderBy('voteCount', descending: true)
+          .orderBy('addedAt')
+          .snapshots(),
       (song) => song.reference
           .collection('votes')
           .doc(uid)
