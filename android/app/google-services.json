@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "970817360751",
+    "project_id": "aj-om-vibzcheck",
+    "storage_bucket": "aj-om-vibzcheck.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:970817360751:android:97ee1b6faaa6e478008e9a",
+        "android_client_info": {
+          "package_name": "com.example.vibzcheck"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNtQwwaT5U_n9V630hZZTzcTdFZF_XDjQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

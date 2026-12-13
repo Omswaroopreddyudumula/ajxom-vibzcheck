@@ -1,0 +1,562 @@
+extend type Mutation {
+  """
+  ✨ Insert a single `Member` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  member_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Member_Data!
+  ): Member_KeyOutput! @fdc_generated(from: "Member", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Playlist` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  playlist_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Playlist_Data!
+  ): Playlist_KeyOutput! @fdc_generated(from: "Playlist", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Track` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  track_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Track_Data!
+  ): Track_KeyOutput! @fdc_generated(from: "Track", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `User` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  user_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: User_Data!
+  ): User_KeyOutput! @fdc_generated(from: "User", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert a single `Vote` into the table and return its key. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  vote_insert(
+    """
+    Data object to insert into the table.
+    """
+    data: Vote_Data!
+  ): Vote_KeyOutput! @fdc_generated(from: "Vote", purpose: INSERT_SINGLE)
+  """
+  ✨ Insert `Member` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  member_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Member_Data!]!
+  ): [Member_KeyOutput!]! @fdc_generated(from: "Member", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Playlist` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  playlist_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Playlist_Data!]!
+  ): [Playlist_KeyOutput!]! @fdc_generated(from: "Playlist", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Track` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  track_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Track_Data!]!
+  ): [Track_KeyOutput!]! @fdc_generated(from: "Track", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `User` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  user_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [User_Data!]!
+  ): [User_KeyOutput!]! @fdc_generated(from: "User", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert `Vote` objects into the table and return their keys. Columns not specified in `data` will receive defaults (e.g. `null`).
+  """
+  vote_insertMany(
+    """
+    List of data objects to insert into the table.
+    """
+    data: [Vote_Data!]!
+  ): [Vote_KeyOutput!]! @fdc_generated(from: "Vote", purpose: INSERT_MULTIPLE)
+  """
+  ✨ Insert or update a single `Member` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Member`.
+  """
+  member_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Member_Data!
+  ): Member_KeyOutput! @fdc_generated(from: "Member", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Playlist` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Playlist`.
+  """
+  playlist_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Playlist_Data!
+  ): Playlist_KeyOutput! @fdc_generated(from: "Playlist", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Track` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Track`.
+  """
+  track_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Track_Data!
+  ): Track_KeyOutput! @fdc_generated(from: "Track", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `User` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `User`.
+  """
+  user_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: User_Data!
+  ): User_KeyOutput! @fdc_generated(from: "User", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update a single `Vote` into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Vote`.
+  """
+  vote_upsert(
+    """
+    Data object to insert or update if it already exists.
+    """
+    data: Vote_Data!
+  ): Vote_KeyOutput! @fdc_generated(from: "Vote", purpose: UPSERT_SINGLE)
+  """
+  ✨ Insert or update `Member` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Member`.
+  """
+  member_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Member_Data!]!
+  ): [Member_KeyOutput!]! @fdc_generated(from: "Member", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Playlist` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Playlist`.
+  """
+  playlist_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Playlist_Data!]!
+  ): [Playlist_KeyOutput!]! @fdc_generated(from: "Playlist", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Track` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Track`.
+  """
+  track_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Track_Data!]!
+  ): [Track_KeyOutput!]! @fdc_generated(from: "Track", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `User` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `User`.
+  """
+  user_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [User_Data!]!
+  ): [User_KeyOutput!]! @fdc_generated(from: "User", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Insert or update `Vote` objects into the table, based on the primary key. Returns the key of the newly inserted or existing updated `Vote`.
+  """
+  vote_upsertMany(
+    """
+    List of data objects to insert or update if it already exists.
+    """
+    data: [Vote_Data!]!
+  ): [Vote_KeyOutput!]! @fdc_generated(from: "Vote", purpose: UPSERT_MULTIPLE)
+  """
+  ✨ Update a single `Member` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Member` or `null` if not found.
+  """
+  member_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Member_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Member_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Member_Data!
+  ): Member_KeyOutput @fdc_generated(from: "Member", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Playlist` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Playlist` or `null` if not found.
+  """
+  playlist_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Playlist_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Playlist_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Playlist_Data!
+  ): Playlist_KeyOutput @fdc_generated(from: "Playlist", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Track` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Track` or `null` if not found.
+  """
+  track_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Track_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Track_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Track_Data!
+  ): Track_KeyOutput @fdc_generated(from: "Track", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `User` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `User` or `null` if not found.
+  """
+  user_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: User_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: User_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: User_Data!
+  ): User_KeyOutput @fdc_generated(from: "User", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update a single `Vote` based on `id`, `key` or `first`, setting columns specified in `data`. Returns the key of the updated `Vote` or `null` if not found.
+  """
+  vote_update(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Vote_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Vote_FirstRow
+
+    """
+    Data object containing fields to be updated.
+    """
+    data: Vote_Data!
+  ): Vote_KeyOutput @fdc_generated(from: "Vote", purpose: UPDATE_SINGLE)
+  """
+  ✨ Update `Member` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  member_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Member_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Member_Data!
+  ): Int! @fdc_generated(from: "Member", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Playlist` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  playlist_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Playlist_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Playlist_Data!
+  ): Int! @fdc_generated(from: "Playlist", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Track` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  track_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Track_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Track_Data!
+  ): Int! @fdc_generated(from: "Track", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `User` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  user_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: User_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: User_Data!
+  ): Int! @fdc_generated(from: "User", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Update `Vote` objects matching `where` conditions (or `all`, if true) according to `data`. Returns the number of rows updated.
+  """
+  vote_updateMany(
+    """
+    Filter condition to specify which rows to update.
+    """
+    where: Vote_Filter
+
+    """
+    Set to true to update all rows.
+    """
+    all: Boolean = false
+
+    """
+    Data object containing fields to update.
+    """
+    data: Vote_Data!
+  ): Int! @fdc_generated(from: "Vote", purpose: UPDATE_MULTIPLE)
+  """
+  ✨ Delete a single `Member` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  member_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Member_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Member_FirstRow
+  ): Member_KeyOutput @fdc_generated(from: "Member", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Playlist` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  playlist_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Playlist_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Playlist_FirstRow
+  ): Playlist_KeyOutput @fdc_generated(from: "Playlist", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Track` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  track_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Track_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Track_FirstRow
+  ): Track_KeyOutput @fdc_generated(from: "Track", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `User` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  user_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: User_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: User_FirstRow
+  ): User_KeyOutput @fdc_generated(from: "User", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete a single `Vote` based on `id`, `key` or `first` and return its key (or `null` if not found).
+  """
+  vote_delete(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Vote_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Vote_FirstRow
+  ): Vote_KeyOutput @fdc_generated(from: "Vote", purpose: DELETE_SINGLE)
+  """
+  ✨ Delete `Member` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  member_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Member_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Member", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Playlist` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  playlist_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Playlist_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Playlist", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Track` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  track_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Track_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Track", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `User` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  user_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: User_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "User", purpose: DELETE_MULTIPLE)
+  """
+  ✨ Delete `Vote` objects matching `where` conditions (or `all`, if true). Returns the number of rows deleted.
+  """
+  vote_deleteMany(
+    """
+    Filter condition to specify which rows to delete.
+    """
+    where: Vote_Filter
+
+    """
+    Set to true to delete all rows.
+    """
+    all: Boolean = false
+  ): Int! @fdc_generated(from: "Vote", purpose: DELETE_MULTIPLE)
+}

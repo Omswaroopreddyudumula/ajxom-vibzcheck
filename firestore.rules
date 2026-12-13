@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn() { return request.auth != null; }
+  function self(uid) { return signedIn() && request.auth.uid == uid; }
+  function member(roomId) {
+   return signedIn() && get(/databases/$(database)/documents/roomMembers/$(roomId)/members/$(request.auth.uid)).data.isActive == true;
+  }
+  match /users/{uid} {
+   allow read: if self(uid);
+   allow create, update: if self(uid)
+    && request.resource.data.keys().hasOnly(['displayName','email','photoUrl','preferredGenreTags','pushNotificationsEnabled','roomActivityEnabled','trackAddedEnabled','trackVotedEnabled','chatMessageEnabled','darkMode','createdAt','updatedAt'])
+    && request.resource.data.displayName is string && request.resource.data.displayName.size() > 0 && request.resource.data.displayName.size() <= 60
+    && request.resource.data.preferredGenreTags is list && request.resource.data.preferredGenreTags.size() <= 8
+    && request.resource.data.pushNotificationsEnabled is bool && request.resource.data.darkMode is bool;
+   match /devices/{deviceId} {
+    allow read, delete: if self(uid);
+    allow create, update: if self(uid) && request.resource.data.keys().hasOnly(['token','updatedAt']) && request.resource.data.token is string && request.resource.data.token.size() <= 4096;
+   }
+  }
+  match /userRooms/{uid}/rooms/{roomId} { allow read: if self(uid); }
+  match /roomMembers/{roomId}/members/{uid} { allow read: if member(roomId); }
+  match /rooms/{roomId} {
+   allow read: if member(roomId);
+   match /songs/{songId} {
+    allow read: if member(roomId);
+    match /votes/{uid} { allow read: if member(roomId) && self(uid); }
+    match /listens/{uid} { allow read: if member(roomId) && self(uid); }
+   }
+   match /messages/{messageId} {
+    allow read: if member(roomId);
+    allow create: if member(roomId)
+     && request.resource.data.keys().hasOnly(['senderUid','displayName','messageType','text','relatedSpotifyTrackId','sentAt'])
+     && request.resource.data.senderUid == request.auth.uid
+     && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 60
+     && request.resource.data.messageType == 'text'
+     && request.resource.data.relatedSpotifyTrackId == null
+     && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+     && request.resource.data.sentAt == request.time;
+    // An identical retry may reapply the server timestamp, but never change content.
+    allow update: if member(roomId) && resource.data.senderUid == request.auth.uid
+     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sentAt']) && request.resource.data.sentAt == request.time;
+   }
+  }
+  match /spotifyTracks/{trackId} { allow read: if signedIn(); }
+ }
+}

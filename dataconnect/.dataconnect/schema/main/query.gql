@@ -1,0 +1,267 @@
+extend type Query {
+  """
+  ✨ Look up a single `Member` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  member(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Member_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Member_FirstRow
+  ): Member @fdc_generated(from: "Member", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Playlist` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  playlist(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Playlist_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Playlist_FirstRow
+  ): Playlist @fdc_generated(from: "Playlist", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Track` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  track(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Track_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Track_FirstRow
+  ): Track @fdc_generated(from: "Track", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `User` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  user(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: User_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: User_FirstRow
+  ): User @fdc_generated(from: "User", purpose: QUERY_SINGLE)
+  """
+  ✨ Look up a single `Vote` based on `id`, `key` or `first` and return selected fields (or `null` if not found).
+  """
+  vote(
+    """
+    The unique ID of the object.
+    """
+    id: UUID
+
+    """
+    The key used to identify the object.
+    """
+    key: Vote_Key
+
+    """
+    Fetch the first row based on the filters and ordering.
+    """
+    first: Vote_FirstRow
+  ): Vote @fdc_generated(from: "Vote", purpose: QUERY_SINGLE)
+  """
+  ✨ List `Member` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  members(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Member_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Member_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Member_Having
+  ): [Member!]! @fdc_generated(from: "Member", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Playlist` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  playlists(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Playlist_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Playlist_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Playlist_Having
+  ): [Playlist!]! @fdc_generated(from: "Playlist", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Track` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  tracks(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Track_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Track_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Track_Having
+  ): [Track!]! @fdc_generated(from: "Track", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `User` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  users(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: User_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [User_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: User_Having
+  ): [User!]! @fdc_generated(from: "User", purpose: QUERY_MULTIPLE)
+  """
+  ✨ List `Vote` objects in the table and return selected fields, optionally filtered by `where` conditions
+  """
+  votes(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Vote_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Vote_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Vote_Having
+  ): [Vote!]! @fdc_generated(from: "Vote", purpose: QUERY_MULTIPLE)
+}

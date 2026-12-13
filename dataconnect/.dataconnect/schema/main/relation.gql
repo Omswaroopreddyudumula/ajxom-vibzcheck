@@ -1,0 +1,522 @@
+extend type Member {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Member", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Member` table.
+  """
+  _count: Int! @fdc_generated(from: "Member.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Member` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Member.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Member` table where the `playlistId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  playlistId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Member.playlistId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Member` table where the `role` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  role_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Member.role", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Member` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  userId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Member.userId", purpose: QUERY_COUNT)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Member.id", purpose: ENTITY_ID)
+}
+extend type Playlist {
+  """
+  ✨ List `Member` objects in a one-to-many relationship (where `Member`.`playlist` is this object).
+  """
+  members_on_playlist(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Member_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Member_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Member_Having
+  ): [Member!]! @fdc_generated(from: "Member.playlist", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Track` objects in a one-to-many relationship (where `Track`.`playlist` is this object).
+  """
+  tracks_on_playlist(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Track_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Track_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Track_Having
+  ): [Track!]! @fdc_generated(from: "Track.playlist", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Playlist", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Playlist` table.
+  """
+  _count: Int! @fdc_generated(from: "Playlist.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Playlist` table where the `createdAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  createdAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Playlist.createdAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Playlist` table where the `description` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  description_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Playlist.description", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Playlist` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Playlist.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Playlist` table where the `name` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  name_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Playlist.name", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Playlist` table where the `ownerId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  ownerId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Playlist.ownerId", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `createdAt` field in the `Playlist` table.
+  """
+  createdAt_min: Timestamp @fdc_generated(from: "Playlist.createdAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `createdAt` field in the `Playlist` table.
+  """
+  createdAt_max: Timestamp @fdc_generated(from: "Playlist.createdAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Playlist.id", purpose: ENTITY_ID)
+}
+extend type Track {
+  """
+  ✨ List `Vote` objects in a one-to-many relationship (where `Vote`.`track` is this object).
+  """
+  votes_on_track(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Vote_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Vote_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Vote_Having
+  ): [Vote!]! @fdc_generated(from: "Vote.track", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Track", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Track` table.
+  """
+  _count: Int! @fdc_generated(from: "Track.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Track` table where the `addedAt` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  addedAt_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Track.addedAt", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Track` table where the `addedById` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  addedById_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Track.addedById", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Track` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Track.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Track` table where the `playlistId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  playlistId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Track.playlistId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Track` table where the `spotifyTrackId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  spotifyTrackId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Track.spotifyTrackId", purpose: QUERY_COUNT)
+  """
+  ✨ Minimum of the `addedAt` field in the `Track` table.
+  """
+  addedAt_min: Timestamp @fdc_generated(from: "Track.addedAt", purpose: QUERY_MIN)
+  """
+  ✨ Maximum of the `addedAt` field in the `Track` table.
+  """
+  addedAt_max: Timestamp @fdc_generated(from: "Track.addedAt", purpose: QUERY_MAX)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Track.id", purpose: ENTITY_ID)
+}
+extend type User {
+  """
+  ✨ List `Member` objects in a one-to-many relationship (where `Member`.`user` is this object).
+  """
+  members_on_user(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Member_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Member_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Member_Having
+  ): [Member!]! @fdc_generated(from: "Member.user", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Playlist` objects in a one-to-many relationship (where `Playlist`.`owner` is this object).
+  """
+  playlists_on_owner(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Playlist_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Playlist_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Playlist_Having
+  ): [Playlist!]! @fdc_generated(from: "Playlist.owner", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Track` objects in a one-to-many relationship (where `Track`.`addedBy` is this object).
+  """
+  tracks_on_addedBy(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Track_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Track_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Track_Having
+  ): [Track!]! @fdc_generated(from: "Track.addedBy", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  ✨ List `Vote` objects in a one-to-many relationship (where `Vote`.`user` is this object).
+  """
+  votes_on_user(
+    """
+    Filter condition to narrow down the query results.
+    """
+    where: Vote_Filter
+
+    """
+    Order the query results by specific fields.
+    """
+    orderBy: [Vote_Order!]
+
+    """
+    Number of rows to skip before starting to return the results.
+    """
+    offset: Int
+
+    """
+    Maximum number of rows to return (defaults to 100 rows).
+    """
+    limit: Int = 100
+
+    """
+    Set to true to return distinct results.
+    """
+    distinct: Boolean = false
+
+    """
+    Filter condition to apply to the groups of aggregate queries.
+    """
+    having: Vote_Having
+  ): [Vote!]! @fdc_generated(from: "Vote.user", purpose: QUERY_MULTIPLE_ONE_TO_MANY)
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "User", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `User` table.
+  """
+  _count: Int! @fdc_generated(from: "User.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `avatarUrl` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  avatarUrl_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.avatarUrl", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `displayName` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  displayName_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.displayName", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `User` table where the `spotifyId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  spotifyId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "User.spotifyId", purpose: QUERY_COUNT)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "User.id", purpose: ENTITY_ID)
+}
+extend type Vote {
+  """
+  Implicit metadata field that cannot be written. It provides extra information about query results.
+  """
+  _metadata: _Metadata @fdc_generated(from: "Vote", purpose: METADATA_FIELD)
+  """
+  ✨ Count the number of rows in the `Vote` table.
+  """
+  _count: Int! @fdc_generated(from: "Vote.", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Vote` table where the `id` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  id_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Vote.id", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Vote` table where the `trackId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  trackId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Vote.trackId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Vote` table where the `userId` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  userId_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Vote.userId", purpose: QUERY_COUNT)
+  """
+  ✨ Count the number of rows in the `Vote` table where the `value` field is non-null. Pass the `distinct` argument to instead count the number of distinct values.
+  """
+  value_count(
+    """
+    Set to true to count the number of distinct values.
+    """
+    distinct: Boolean = false
+  ): Int! @fdc_generated(from: "Vote.value", purpose: QUERY_COUNT)
+  """
+  A generated field that is used for caching results in SDKs.
+  """
+  _id: ID! @fdc_generated(from: "Vote.id", purpose: ENTITY_ID)
+}
