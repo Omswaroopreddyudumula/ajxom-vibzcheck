@@ -5,7 +5,7 @@ enum Roles {
 }
 class MemberModel {
   final String uid;
-  final String displayName;
+  final String? displayName;
   final String roomId;
   final Roles role;
   final DateTime joinedWhen;

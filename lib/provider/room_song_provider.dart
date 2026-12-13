@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'lib/models/room_songs_model.dart';
+import '../models/room_songs_model.dart';
 import '../models/song_model.dart';
-import '../repositories/room_song_repository.dart';
+import '../repositories/room_song_repo.dart';
 
 class RoomSongProvider extends ChangeNotifier {
   final RoomSongRepo _repository;

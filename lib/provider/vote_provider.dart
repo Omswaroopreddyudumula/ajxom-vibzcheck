@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import '../models/vote_model.dart';
-import '../repositories/vote_repository.dart';
+import '../repositories/vote_repo.dart';
 
 class VoteProvider extends ChangeNotifier {
-  final VoteRepository _repository;
+  final VoteRepo _repository;
 
   VoteModel? _currentUserVote;
   String? _error;

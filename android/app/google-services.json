@@ -12,7 +12,20 @@
           "package_name": "com.example.vibzcheck"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "970817360751-5e15u006ur98n8op4duq3j0k2l0pf3h0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.vibzcheck",
+            "certificate_hash": "b7225e925b601bf8b3a9e35332c0cc6e3acd6594"
+          }
+        },
+        {
+          "client_id": "970817360751-llelcgc6sq3v2ehvr1juvoht3a48j4fi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBNtQwwaT5U_n9V630hZZTzcTdFZF_XDjQ"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "970817360751-llelcgc6sq3v2ehvr1juvoht3a48j4fi.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "970817360751-l9rtadkvtvnmkfehbgm1ph9aspkh1it7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.vibzcheck"
+              }
+            }
+          ]
         }
       }
     }

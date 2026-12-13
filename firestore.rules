@@ -1,18 +1,284 @@
-rules_version='2'
+rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(roomId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/rooms/$(roomId))
+        && get(/databases/$(database)/documents/rooms/$(roomId))
+             .data.ownerId == request.auth.uid;
+    }
+
+    function isActiveMember(roomId) {
+      return signedIn()
+        && exists(
+          /databases/$(database)/documents/
+          roomMembers/$(roomId)/members/$(request.auth.uid)
+        )
+        && get(
+          /databases/$(database)/documents/
+          roomMembers/$(roomId)/members/$(request.auth.uid)
+        ).data.isActive == true;
+    }
+
+    function isRoomStaff(roomId) {
+      return signedIn()
+        && isActiveMember(roomId)
+        && (
+          get(
+            /databases/$(database)/documents/
+            roomMembers/$(roomId)/members/$(request.auth.uid)
+          ).data.role == 'owner'
+          ||
+          get(
+            /databases/$(database)/documents/
+            roomMembers/$(roomId)/members/$(request.auth.uid)
+          ).data.role == 'moderator'
+        );
+    }
+
+    // --------------------
+    // User profiles
+    // --------------------
+
+    match /users/{uid} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.email is string;
+
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if signedIn()
+        && request.auth.uid == uid;
+    }
+
+    // --------------------
+    // Rooms
+    // --------------------
+
+    match /rooms/{roomId} {
+      allow read: if signedIn()
+        && (
+          resource.data.isPublic == true
+          ||
+          isActiveMember(roomId)
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.roomName is string
+        && request.resource.data.inviteCode is string
+        && request.resource.data.isPublic is bool
+        && request.resource.data.memberCount == 1
+        && request.resource.data.trackCount == 0
+        && request.resource.data.createdAt is timestamp;
+
+      allow update: if signedIn()
+        && isOwner(roomId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.memberCount ==
+             resource.data.memberCount
+        && request.resource.data.trackCount ==
+             resource.data.trackCount
+        && request.resource.data.createdAt ==
+             resource.data.createdAt;
+
+      allow delete: if signedIn()
+        && isOwner(roomId);
+    }
+
+    // --------------------
+    // Room membership
+    // --------------------
+
+    match /roomMembers/{roomId}/members/{uid} {
+      allow read: if signedIn()
+        && (
+          request.auth.uid == uid
+          ||
+          isActiveMember(roomId)
+        );
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'member'
+        && request.resource.data.isActive == true
+        && request.resource.data.joinedAt is timestamp;
+
+      allow update: if signedIn()
+        && (
+          (
+            request.auth.uid == uid
+            && request.resource.data.role ==
+                 resource.data.role
+            && request.resource.data.joinedAt ==
+                 resource.data.joinedAt
+          )
+          ||
+          isRoomStaff(roomId)
+        );
+
+      allow delete: if signedIn()
+        && (
+          request.auth.uid == uid
+          ||
+          isOwner(roomId)
+        );
+    }
+
+    // --------------------
+    // User room index
+    // --------------------
+    match /roomInvites/{inviteCode} {
+      allow read: if signedIn();
+      allow create, update, delete: if false;
+    }
+    
+    match /userRooms/{uid}/rooms/{roomId} {
+      allow read: if signedIn()
+        && request.auth.uid == uid;
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.roomId == roomId
+        && request.resource.data.joinedAt is timestamp;
+
+      allow update: if signedIn()
+        && request.auth.uid == uid;
+
+      allow delete: if signedIn()
+        && request.auth.uid == uid;
+    }
+
+    // --------------------
+    // Canonical Spotify track metadata
+    // --------------------
+
+    match /spotifyTracks/{spotifyTrackId} {
+      allow read: if signedIn();
+
+      allow create, update: if signedIn()
+        && request.resource.data.spotifyTrackId ==
+             spotifyTrackId
+        && request.resource.data.name is string
+        && request.resource.data.artistNames is list
+        && request.resource.data.artistIds is list
+        && request.resource.data.spotifyUri is string
+        && request.resource.data.durationMs is int;
+
+      allow delete: if false;
+    }
+
+    // --------------------
+    // Room songs / queue
+    // --------------------
+
+    match /rooms/{roomId}/songs/{roomSongId} {
+      allow read: if signedIn()
+        && isActiveMember(roomId);
+
+      allow create: if signedIn()
+        && isActiveMember(roomId)
+        && request.resource.data.spotifyTrackId is string
+        && request.resource.data.addedByUid ==
+             request.auth.uid
+        && request.resource.data.voteCount == 0
+        && request.resource.data.isCurrentlyPlaying == false
+        && request.resource.data.isPlayed == false
+        && request.resource.data.queuePosition is int
+        && request.resource.data.addedAt is timestamp;
+
+      allow update: if signedIn()
+        && isRoomStaff(roomId)
+        && request.resource.data.spotifyTrackId ==
+             resource.data.spotifyTrackId
+        && request.resource.data.addedByUid ==
+             resource.data.addedByUid
+        && request.resource.data.addedAt ==
+             resource.data.addedAt;
+
+      allow delete: if signedIn()
+        && isRoomStaff(roomId);
+    }
+
+    // --------------------
+    // Votes
+    // --------------------
+
+    match /rooms/{roomId}/songs/{roomSongId}/votes/{uid} {
+      allow read: if signedIn()
+        && isActiveMember(roomId);
+
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && isActiveMember(roomId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.roomId == roomId
+        && request.resource.data.roomSongId == roomSongId
+        && request.resource.data.spotifyTrackId is string
+        && (
+          request.resource.data.voteValue == 1
+          ||
+          request.resource.data.voteValue == -1
+        )
+        && request.resource.data.votedAt is timestamp;
+
+      allow delete: if signedIn()
+        && request.auth.uid == uid
+        && isActiveMember(roomId);
+    }
+
+    // --------------------
+    // Chat messages
+    // --------------------
+
+    match /rooms/{roomId}/messages/{messageId} {
+      allow read: if signedIn()
+        && isActiveMember(roomId);
+
+      allow create: if signedIn()
+        && isActiveMember(roomId)
+        && request.resource.data.senderUid ==
+             request.auth.uid
+        && request.resource.data.messageType in [
+          'text',
+          'track_added',
+          'track_voted',
+          'track_played',
+          'member_joined'
+        ]
+        && request.resource.data.text is string
+        && request.resource.data.sentAt is timestamp;
+
+      allow update: if false;
+
+      allow delete: if signedIn()
+        && (
+          request.auth.uid ==
+            resource.data.senderUid
+          ||
+          isRoomStaff(roomId)
+        );
+    }
+
+    // --------------------
+    // Security fallback
+    // --------------------
+
     match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2027, 1, 11);
+      allow read, write: if false;
     }
   }
 }

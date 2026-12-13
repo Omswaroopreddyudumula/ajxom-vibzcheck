@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
 import '../models/song_model.dart';
-import '../services/spotify_service.dart';
+import '../services/spotify_services.dart';
 
 class SpotifyProvider extends ChangeNotifier {
   final SpotifyService _spotifyService;
@@ -14,6 +13,8 @@ class SpotifyProvider extends ChangeNotifier {
 
   String? _searchError;
   String? _genreError;
+
+  int _searchRequestNumber = 0;
 
   SpotifyProvider(this._spotifyService);
 
@@ -30,25 +31,43 @@ class SpotifyProvider extends ChangeNotifier {
     final trimmedQuery = query.trim();
 
     if (trimmedQuery.isEmpty) {
+      _searchRequestNumber++;
+
       _searchResults = [];
       _searchError = null;
+      _isSearching = false;
       notifyListeners();
       return;
     }
+
+    final requestNumber = ++_searchRequestNumber;
 
     _isSearching = true;
     _searchError = null;
     notifyListeners();
 
     try {
-      _searchResults =
-          await _spotifyService.searchTracks(trimmedQuery);
+        final results =
+          await _spotifyService.searchTracks(query: trimmedQuery);
+
+      //ignore outdated requests
+      if (requestNumber != _searchRequestNumber) {
+        return;
+      }
+
+      _searchResults = results;
     } catch (error) {
+      if (requestNumber != _searchRequestNumber) {
+        return;
+      }
+
       _searchResults = [];
       _searchError = error.toString();
     } finally {
-      _isSearching = false;
-      notifyListeners();
+      if (requestNumber == _searchRequestNumber) {
+        _isSearching = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -57,6 +76,8 @@ class SpotifyProvider extends ChangeNotifier {
   ) async {
     if (artistIds.isEmpty) {
       _artistGenres = [];
+      _genreError = null;
+      _isLoadingGenres = false;
       notifyListeners();
       return;
     }
@@ -66,8 +87,7 @@ class SpotifyProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _artistGenres =
-          await _spotifyService.fetchArtistGenres(artistIds);
+      _artistGenres = await _spotifyService.fetchArtistGenres(artistIds: artistIds);
     } catch (error) {
       _artistGenres = [];
       _genreError = error.toString();

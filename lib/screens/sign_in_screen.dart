@@ -1,7 +1,7 @@
 import 'package:vibzcheck/services/auth_services.dart' as auth;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:vibzcheck/screens/my_rooms.dart';
+import 'package:vibzcheck/screens/SignIm';
 
 
 
@@ -212,7 +212,7 @@ class _SignInScreenState extends State<SignInScreen> {
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (context) =>
-            const MyRoomsScreen(),
+            const SignInScreen(),
       ),
     );
   }

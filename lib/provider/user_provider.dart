@@ -1,20 +1,23 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:vibzcheck/models/member_model.dart';
 import 'package:vibzcheck/models/room_model.dart';
 import '../models/user_model.dart';
-import '../repositories/user_repository.dart';
+import '../repositories/user_repo.dart';
 
 class UserProvider extends ChangeNotifier {
   final UserRepo _repository;
-
+  
   UserModel? _user;
+  RoomModel? _selectedRoom;
+  MemberModel? _membership;
   bool _isLoading = false;
   String? _error;
 
-  UserProvider(this._repository)
+  UserProvider(this._repository);
 
   UserModel? get user => _user;
+  RoomModel? get selectedRoom => _selectedRoom;
+  MemberModel? get membership => _membership;
   bool get isLoading => _isLoading;
   String? get error => _error;
 
@@ -32,6 +35,7 @@ class UserProvider extends ChangeNotifier {
         notifyListeners();
       },
     );
+  
   }
 
   Future<void> updateDisplayName({
@@ -69,59 +73,6 @@ class UserProvider extends ChangeNotifier {
     await _repository.updatePreferredGenreTags(
       uid: uid,
       preferredGenreTags: preferredGenreTags,
-    );
-  }
-}
-
-  void listenToRoom(String roomId) {
-    _repository.watchRoom(roomId).listen((room) {
-      _selectedRoom = room;
-      notifyListeners();
-    });
-  }
-
-  void listenToMembership({
-    required String roomId,
-    required String uid,
-  }) {
-    _repository.watchMembership(
-      roomId: roomId,
-      uid: uid,
-    ).listen((membership) {
-      _membership = membership;
-      notifyListeners();
-    });
-  }
-
-  Future<String> createRoom({
-    required String ownerUid,
-    required String roomName,
-    required bool isPublic,
-  }) {
-    return _repository.createRoom(
-      ownerUid: ownerUid,
-      roomName: roomName,
-      isPublic: isPublic,
-    );
-  }
-
-  Future<void> joinRoom({
-    required String uid,
-    required String inviteCode,
-  }) {
-    return _repository.joinRoomByInviteCode(
-      uid: uid,
-      inviteCode: inviteCode,
-    );
-  }
-
-  Future<void> leaveRoom({
-    required String uid,
-    required String roomId,
-  }) {
-    return _repository.leaveRoom(
-      uid: uid,
-      roomId: roomId,
     );
   }
 }

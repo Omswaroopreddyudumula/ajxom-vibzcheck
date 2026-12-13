@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/chat_model.dart';
-import '../repositories/chat_repository.dart';
+import '../repositories/chat_repo.dart';
 
 class ChatProvider extends ChangeNotifier {
   final ChatRepo _repository;

@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import '../models/member_model.dart';
 import '../models/room_model.dart';
-import '../repositories/room_repository.dart';
+import '../repositories/room_repo.dart';
 
 class RoomProvider extends ChangeNotifier {
-  final RoomRepository _repository;
+  final RoomRepo _repository;
 
   List<RoomModel> _rooms = [];
   RoomModel? _selectedRoom;
