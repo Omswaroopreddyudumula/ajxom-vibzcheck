@@ -9,6 +9,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import '../domain/models.dart';
 import '../domain/repository.dart';
 import '../services/auth_services.dart' as aj_auth;
+import '../services/notification_registration.dart';
 import '../services/spotify_service.dart';
 import '../models/song_model.dart';
 
@@ -102,7 +103,12 @@ class FirebaseVibzRepository extends VibzRepository {
   Future<void> resetPassword(String email) =>
       _safe(() => auth.sendPasswordResetEmail(email: email.trim()));
   @override
-  Future<void> signOut() => _safe(() => aj_auth.signOut(auth: auth));
+  Future<void> signOut() => _safe(() async {
+    if (telemetryEnabled && auth.currentUser != null) {
+      await NotificationRegistration.detach(db, uid);
+    }
+    await aj_auth.signOut(auth: auth);
+  });
   List<String> _strings(dynamic v) =>
       v is List ? v.whereType<String>().toList() : [];
   int _number(dynamic v) => v is num ? v.toInt() : 0;
