@@ -19,7 +19,7 @@ class _SearchScreenState extends State<SearchScreen> {
   int request = 0;
   bool loading = false, searched = false;
   String? error;
-  String filter = 'All';
+  final filters = <String>{};
   List<MusicTrack> results = [];
   Set<String> added = {}, adding = {};
   StreamSubscription<List<MusicTrack>>? sub;
@@ -116,7 +116,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final items = results
-        .where((t) => filter == 'All' || t.tags.contains(filter))
+        .where((t) => filters.isEmpty || filters.every(t.tags.contains))
         .toList();
     return SessionPage(
       child: Scaffold(
@@ -153,8 +153,16 @@ class _SearchScreenState extends State<SearchScreen> {
                 for (final tag in ['All', ...moods])
                   ChoiceChip(
                     label: Text(tag),
-                    selected: filter == tag,
-                    onSelected: (_) => setState(() => filter = tag),
+                    selected: tag == 'All'
+                        ? filters.isEmpty
+                        : filters.contains(tag),
+                    onSelected: (_) => setState(() {
+                      if (tag == 'All') {
+                        filters.clear();
+                      } else if (!filters.add(tag)) {
+                        filters.remove(tag);
+                      }
+                    }),
                   ),
               ],
             ),

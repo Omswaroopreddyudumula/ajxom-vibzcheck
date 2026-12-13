@@ -172,4 +172,19 @@ void main() {
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
   });
+  testWidgets(
+    'multiple room mood filters require every selected tag and recover from empty results',
+    (t) async {
+      final repo = DemoRepository(signedIn: true);
+      addTearDown(repo.dispose);
+      await launch(t, repo);
+      await tapText(t, 'Chill');
+      await tapText(t, 'Focus');
+      expect(find.text('Study Session'), findsOneWidget);
+      await tapText(t, 'Energy');
+      expect(find.text('Study Session'), findsNothing);
+      await tapText(t, 'All');
+      expect(find.text('Study Session'), findsOneWidget);
+    },
+  );
 }
