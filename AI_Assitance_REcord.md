@@ -33,7 +33,7 @@ Om independently debugged the application, reviewed AI-assisted tests and perfor
 
 ### What the Member Learned
 
-Draft for Om to confirm: A predefined wireframe and clear workflows helped guide implementation and integration without relying on AI to make design decisions.
+A predefined wireframe and clear workflows helped guide implementation and integration without relying on AI to make design decisions.
 
 ### Sources and Attribution
 
