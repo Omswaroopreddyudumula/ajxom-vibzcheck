@@ -3,7 +3,7 @@
 **Project:** Vibzcheck — Mobile App Development, Final Group Project (Undergraduate Track)  
 **Team:** AjxOm  
 **Team members:** Om Swaroop Reddy Udumula and A.J. Orea  
-**AI tool and model, if known:** ChatGPT (specific model not recorded)  
+**AI tool and model, if known:** ChatGPT astra 6.3 
 **Dates covered:** December 12–13, 2026
 
 Om was responsible for frontend development and integration, while A.J. was responsible for backend development. The team independently designed the system architecture, diagrams, workflows, frontend UI/UX and backend layout. Architecture modifications and debugging were human-directed. A.J. prepared the original README, and Om prepared the presentation. This record describes Om's AI usage and does not establish A.J.'s individual AI usage.
@@ -183,9 +183,6 @@ Om specified the required format, corrected the division of frontend and backend
 
 The draft was checked against Om’s supplied account and the project README. Linked pull requests and test results are related project evidence reported in the README and have not been independently inspected for AI attribution.
 
-### What the Member Learned
-
-Pending Om’s own reflection.
 
 ### Sources and Attribution
 
@@ -195,10 +192,6 @@ Om’s development account, dated request summaries, supplied record template an
 
 **Files:** `AI_Assitance_REcord.md`  
 **Issue/task:** AI assistance disclosure  
-**Commit or pull request:** Not yet recorded.  
-**Test/evidence link:** Human review pending.
 
-## Final Review
 
-**Reviewed by:** Pending confirmation by Om Swaroop Reddy Udumula  
-**Review date:** Pending
+
