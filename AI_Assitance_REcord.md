@@ -6,7 +6,7 @@
 **AI tool and model, if known:** ChatGPT astra 6.3 
 **Dates covered:** December 12–13, 2026
 
-Om was responsible for frontend development and integration, while A.J. was responsible for backend development. The team independently designed the system architecture, diagrams, workflows, frontend UI/UX and backend layout. Architecture modifications and debugging were human-directed. A.J. prepared the original README, and Om prepared the presentation. This record describes Om's AI usage and does not establish A.J.'s individual AI usage.
+Om was responsible for frontend development and integration, while A.J. was responsible for backend development. The team independently designed the system architecture, diagrams, workflows, frontend UI/UX and backend layout. Architecture modifications and debugging were human-directed. A.J. prepared the original README, and Om prepared the presentation.
 
 ## Assistance Entry 1: Frontend Development
 
@@ -71,7 +71,7 @@ Om reviewed AI-assisted tests, independently debugged the application and perfor
 
 ### What the Member Learned
 
-Draft for Om to confirm: Frontend integration requires matching the existing backend interfaces and data model rather than independently redesigning backend services.
+Frontend integration requires matching the existing backend interfaces and data model rather than independently redesigning backend services.
 
 ### Sources and Attribution
 
@@ -107,10 +107,6 @@ The investigated Blaze alternatives were rejected because they did not work for 
 
 The README reports 34 Flutter unit/widget tests and 20 backend, security and deployment-contract tests, together with live service checks. Om reports personally verifying AI-assisted tests and conducting additional tests. The counts represent the overall project suite, not Om’s individual work. Session-specific logs and billing evidence were not supplied.
 
-### What the Member Learned
-
-Draft for Om to confirm: The investigated billing alternatives did not meet the project requirements, and AI-assisted testing still required human verification.
-
 ### Sources and Attribution
 
 Team implementation, Firebase service requirements and project test suite. Specific external documentation consulted was not recorded.
@@ -145,14 +141,10 @@ The project includes a Spotify compatibility correction. The specific AI suggest
 
 The README reports successful live Spotify search, track addition and duplicate prevention. The specific checks performed during this session and their individual results were not supplied.
 
-### What the Member Learned
-
-Pending Om’s own reflection on the compatibility issue and its resolution.
 
 ### Sources and Attribution
 
-A.J.’s Spotify integration and the project’s existing backend services. Specific Spotify documentation consulted was not recorded.
-
+A.J.’s Spotify integration and the project’s existing backend services.
 ### Related Work
 
 **Files:** Exact affected files not recorded.  
@@ -177,7 +169,7 @@ ChatGPT assisted with drafting, revising and formatting this Markdown document u
 
 ### Accepted, Modified or Rejected
 
-Om specified the required format, corrected the division of frontend and backend responsibilities, supplied the dated request summaries and requested that this disclosure appear last. Final acceptance is pending human review.
+Om specified the required format, corrected the division of frontend and backend responsibilities, supplied the dated request summaries and requested that this disclosure appear last. 
 
 ### Verification
 
