@@ -20,3 +20,9 @@ test('invalid Spotify search payload is rejected',async()=>{
  const previous=global.fetch;global.fetch=async(url)=>String(url).includes('/api/token')?response(200,{access_token:'test',expires_in:3600}):response(200,{unexpected:[]});
  try{await assert.rejects(()=>fresh().searchTracks('track',20),/invalid search response/);}finally{global.fetch=previous;}
 });
+
+test('development-mode search caps result count and specifies a catalog market',async()=>{
+ const previous=global.fetch;let requested;
+ global.fetch=async(url)=>String(url).includes('/api/token')?response(200,{access_token:'test',expires_in:3600}):(requested=new URL(url),response(200,{tracks:{items:[]}}));
+ try{await fresh().searchTracks('track',20);assert.equal(requested.searchParams.get('limit'),'10');assert.equal(requested.searchParams.get('market'),'US');}finally{global.fetch=previous;}
+});

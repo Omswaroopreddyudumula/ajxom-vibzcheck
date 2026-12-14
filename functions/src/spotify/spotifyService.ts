@@ -137,7 +137,8 @@ export class SpotifyService {
       new URLSearchParams({
         q: query,
         type: "track",
-        limit: String(limit),
+        limit: String(Math.max(1, Math.min(10, Math.trunc(limit) || 5))),
+        market: "US",
       });
 
     const data =

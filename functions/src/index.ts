@@ -26,7 +26,7 @@ export const recordTrackListen=onCall(r=>actions.recordListen(uid(r),actions.id(
 export const spotifySearchTracks=onCall({secrets},async r=>{
  uid(r);const query=actions.text(r.data?.query,'query',100);
  const spotify=service();
- const tracks=await spotify.searchTracks(query,20);
+ const tracks=await spotify.searchTracks(query,10);
  // Genre availability varies by Spotify app permissions. Search remains usable.
  const genres=await spotify.getArtistGenreMap(tracks.flatMap(t=>(t.artists??[]).map(a=>a.id??'').filter(Boolean))).catch(()=>({} as Record<string,string[]>));
  const tagged=tracks.map(track=>{
